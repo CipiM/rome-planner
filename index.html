@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roma City Break Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#FAF7F2;--stone:#F2ECE3;--stone-dark:#E5DAC9;
+  --ink:#1A1714;--ink-mid:#3D3630;--ink-light:#7A6E66;
+  --terra:#B23A2A;--terra-light:#C84E3C;--terra-pale:#F5E0DC;
+  --azul:#2B4A6B;--azul-light:#3B6490;--azul-pale:#D8E4F0;
+  --sol:#C8922A;--sol-light:#D9A43C;--sol-pale:#FAF0D8;
+  --sage:#3D6B4A;
+  --font-display:'Cormorant Garamond',serif;--font-body:'Inter',sans-serif;
+  --nav-h:64px;
+  --radius:4px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--white);color:var(--ink);min-height:100vh;overflow-x:hidden;padding-bottom:var(--nav-h)}
+
+/* ── PAGES ── */
+.page{display:none;min-height:calc(100vh - var(--nav-h))}
+.page.active{display:block}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);
+  background:var(--ink);z-index:100;
+  display:flex;align-items:stretch;
+  border-top:2px solid var(--terra);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;transition:background 0.2s;position:relative;
+  border:none;background:none;padding:0;
+}
+.nav-item:hover{background:rgba(255,255,255,0.05)}
+.nav-item.active{background:rgba(178,58,42,0.18)}
+.nav-icon{font-size:20px;line-height:1}
+.nav-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(250,250,247,0.4);transition:color 0.2s;font-weight:500}
+.nav-item.active .nav-label{color:var(--terra-light)}
+.nav-badge{
+  position:absolute;top:8px;right:calc(50% - 18px);
+  background:var(--terra);color:var(--white);
+  font-size:9px;font-weight:600;min-width:16px;height:16px;border-radius:8px;
+  display:none;align-items:center;justify-content:center;padding:0 4px;
+}
+.nav-badge.visible{display:flex}
+
+/* ── PAGE 1: HOME ── */
+.hero{
+  position:relative;min-height:calc(100vh - var(--nav-h));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 100%,rgba(178,58,42,0.09) 0%,transparent 65%),
+    radial-gradient(ellipse 60% 70% at 85% 10%,rgba(200,146,42,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 90% 60% at 50% 50%,rgba(43,74,107,0.04) 0%,transparent 80%),
+    var(--white);
+}
+.hero-mosaic{position:absolute;bottom:0;left:0;right:0;height:4px;z-index:1;
+  background:linear-gradient(90deg,var(--terra),var(--sol),var(--terra))}
+.hero-columns{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0.025;
+  background-image:repeating-linear-gradient(90deg,var(--ink) 0,var(--ink) 1px,transparent 1px,transparent 60px)}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:700px}
+.city-label{
+  font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--terra);margin-bottom:1.5rem;
+  display:flex;align-items:center;justify-content:center;gap:14px;
+}
+.city-label::before,.city-label::after{content:'';display:block;width:28px;height:1.5px;background:var(--terra)}
+.hero-title{font-family:var(--font-display);font-size:clamp(50px,10vw,90px);font-weight:400;line-height:0.90;color:var(--ink);margin-bottom:0.5em;letter-spacing:-1px}
+.hero-title em{font-style:italic;color:var(--terra)}
+.hero-title .sub-word{font-size:clamp(32px,6vw,56px);display:block;color:var(--ink-mid);font-weight:400}
+.hero-subtitle{font-family:var(--font-display);font-size:clamp(15px,2.5vw,19px);font-weight:400;font-style:italic;color:var(--ink-light);line-height:1.7;margin-bottom:2.5rem}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--terra);color:var(--white);font-family:var(--font-body);
+  font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  padding:15px 36px;border:none;cursor:pointer;transition:background 0.3s;text-decoration:none;
+  border-radius:var(--radius);
+}
+.hero-cta:hover{background:var(--azul)}
+.hero-features{
+  position:relative;z-index:2;display:flex;gap:2.5rem;margin-top:3.5rem;
+  flex-wrap:wrap;justify-content:center;
+}
+.hero-feat{text-align:center}
+.feat-num{font-family:var(--font-display);font-size:36px;font-weight:500;color:var(--terra)}
+.feat-label{font-size:11px;color:var(--ink-light);letter-spacing:0.06em;font-weight:400;margin-top:2px}
+
+/* ── PAGE 2: PLANNER ── */
+.page-header{
+  background:var(--ink);color:var(--white);padding:2.25rem 2rem;
+  text-align:center;position:relative;overflow:hidden;
+}
+.page-header::after{content:'ROMA';position:absolute;right:-10px;top:50%;transform:translateY(-50%);font-family:var(--font-display);font-size:100px;font-weight:700;font-style:italic;color:rgba(255,255,255,0.04);pointer-events:none;white-space:nowrap}
+.page-header h1{font-family:var(--font-display);font-size:clamp(26px,5vw,40px);font-weight:400}
+.page-header h1 em{font-style:italic;color:var(--terra-pale)}
+.page-header p{font-size:14px;color:rgba(250,250,247,0.55);margin-top:0.5rem;font-weight:300}
+.planner-wrap{max-width:860px;margin:0 auto;padding:2rem}
+.planner-form{background:white;border:1px solid var(--stone-dark);padding:2rem;box-shadow:0 4px 40px rgba(28,25,23,0.07);border-radius:var(--radius)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-light)}
+.form-select{
+  appearance:none;background:var(--stone);border:1.5px solid var(--stone-dark);
+  padding:11px 14px;font-family:var(--font-body);font-size:14px;color:var(--ink);
+  width:100%;outline:none;transition:border-color 0.2s;border-radius:var(--radius);font-weight:400;
+}
+.form-select:focus{border-color:var(--terra)}
+.interests-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:500px){.interests-grid{grid-template-columns:repeat(2,1fr)}}
+.interest-chip{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:var(--stone);border:1.5px solid var(--stone-dark);cursor:pointer;
+  font-size:13px;color:var(--ink-mid);transition:all 0.2s;user-select:none;
+  border-radius:var(--radius);font-weight:400;
+}
+.interest-chip:hover{border-color:var(--terra)}
+.interest-chip.active{background:var(--terra);border-color:var(--terra);color:white;font-weight:500}
+.chip-icon{font-size:16px}
+.generate-btn{
+  width:100%;background:var(--terra);color:var(--white);border:none;padding:16px;
+  font-family:var(--font-body);font-size:14px;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;cursor:pointer;transition:background 0.3s;margin-top:1.25rem;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border-radius:var(--radius);
+}
+.generate-btn:hover{background:var(--azul)}
+.generate-btn:disabled{opacity:0.6;cursor:not-allowed}
+.error-box{background:#FDECEA;border:1px solid #f5c6cb;padding:1rem 1.5rem;margin-top:1rem;font-size:14px;color:var(--terra);display:none;border-radius:var(--radius)}
+.error-box.visible{display:block}
+
+/* Loading */
+.loading-state{display:none;flex-direction:column;align-items:center;padding:4rem 2rem;text-align:center}
+.loading-state.visible{display:flex}
+.loading-icon{font-size:52px;margin-bottom:1.5rem;animation:sway 2.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.05)}}
+.loading-text{font-family:var(--font-display);font-size:22px;font-weight:400;font-style:italic;color:var(--ink-light);margin-bottom:0.5rem}
+.loading-sub{font-size:13px;color:var(--ink-light);letter-spacing:0.05em;font-weight:300}
+.loading-dots{margin-top:1.5rem}
+.loading-dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--terra);margin:0 4px;animation:dot 1.4s ease-in-out infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s;background:var(--sol)}
+.loading-dots span:nth-child(3){animation-delay:.4s;background:var(--azul)}
+@keyframes dot{0%,80%,100%{transform:scale(0.8);opacity:0.4}40%{transform:scale(1.2);opacity:1}}
+
+/* ── PAGE 3: MY TRIP ── */
+.trip-page-wrap{max-width:900px;margin:0 auto;padding:0 0 2rem}
+
+/* Itinerary header */
+.itinerary-header{background:var(--ink);color:var(--white);padding:2rem;position:relative;overflow:hidden}
+.itinerary-header::before{content:'BARCELONA';position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:var(--font-display);font-size:80px;font-weight:700;font-style:italic;color:rgba(255,255,255,0.04);pointer-events:none;white-space:nowrap}
+.itinerary-meta{display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1rem}
+.meta-item{font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(250,250,247,0.5);font-weight:500}
+.meta-item strong{display:block;font-size:24px;letter-spacing:0;text-transform:none;color:var(--white);font-family:var(--font-display);font-weight:400}
+.itinerary-title-h{font-family:var(--font-display);font-size:26px;font-weight:400;color:var(--terra-pale);font-style:italic}
+
+/* Empty state */
+.empty-trip{text-align:center;padding:5rem 2rem}
+.empty-trip-icon{font-size:52px;margin-bottom:1rem}
+.empty-trip h3{font-family:var(--font-display);font-size:28px;font-weight:400;font-style:italic;color:var(--ink-light);margin-bottom:0.5rem}
+.empty-trip p{font-size:14px;color:var(--ink-light);font-weight:300}
+.empty-trip-btn{margin-top:1.5rem;display:inline-block;background:var(--terra);color:var(--white);border:none;padding:14px 28px;font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background 0.3s;border-radius:var(--radius)}
+.empty-trip-btn:hover{background:var(--azul)}
+
+/* Day sections */
+.day-section{background:white;border:1px solid var(--stone-dark);border-top:none;border-radius:0}
+.day-header{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;background:var(--stone);border-bottom:1px solid var(--stone-dark);cursor:pointer;transition:background 0.2s}
+.day-header:hover{background:var(--stone-dark)}
+.day-number{width:36px;height:36px;background:var(--terra);color:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:16px;font-weight:500;flex-shrink:0;border-radius:50%}
+.day-title-text{font-family:var(--font-display);font-size:18px;font-weight:400;font-style:italic;color:var(--ink);flex:1}
+.day-toggle{font-size:18px;color:var(--ink-light);transition:transform 0.3s}
+.day-header.open .day-toggle{transform:rotate(180deg)}
+.day-body{padding:1.25rem 1.5rem 1.5rem;display:none}
+.day-body.open{display:block}
+
+/* Stop items */
+.stop-item{display:grid;grid-template-columns:52px 1fr;gap:0 1rem;margin-bottom:1.1rem;position:relative;align-items:start}
+.stop-item::before{content:'';position:absolute;left:25px;top:52px;bottom:-10px;width:1.5px;background:var(--stone-dark)}
+.stop-item:last-child::before{display:none}
+.stop-time-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stop-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.icon-sight{background:#F0EBE3}.icon-food{background:#FDECEA}.icon-transport{background:#D5E4F5}.icon-shop{background:var(--sol-pale)}.icon-park{background:#DDF0E5}
+.stop-time{font-size:10px;color:var(--ink-light);letter-spacing:0.04em;font-weight:500;text-align:center}
+.stop-content{padding-top:4px}
+.stop-name-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.stop-checkbox-wrap{display:flex;align-items:center;cursor:pointer;flex-shrink:0}
+.stop-checkbox-wrap input[type="checkbox"]{display:none}
+.stop-checkmark{width:18px;height:18px;border:1.5px solid var(--stone-dark);background:var(--stone);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;border-radius:3px}
+.stop-checkbox-wrap input:checked + .stop-checkmark{background:var(--terra);border-color:var(--terra)}
+.stop-checkbox-wrap input:checked + .stop-checkmark::after{content:'✓';color:white;font-size:11px;font-weight:600}
+.stop-item.deselected{opacity:0.4}
+a.stop-name{font-family:var(--font-display);font-size:17px;font-weight:500;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:color 0.2s}
+a.stop-name:hover{color:var(--terra)}
+.ext-icon{font-size:11px;color:var(--sol);font-family:var(--font-body);font-weight:400;opacity:0.8}
+.stop-desc{font-size:13px;color:var(--ink-light);line-height:1.6;margin-bottom:5px;font-weight:300}
+.stop-tags{display:flex;gap:5px;flex-wrap:wrap}
+.stop-tag{font-size:11px;padding:2px 9px;background:var(--stone);border:1px solid var(--stone-dark);color:var(--ink-mid);letter-spacing:0.03em;border-radius:20px;font-weight:400}
+.stop-tag.highlight{background:var(--terra-pale);border-color:var(--terra);color:var(--terra)}
+
+/* Restaurants */
+.restaurant-section{margin-top:1.25rem}
+.rest-label{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--azul);margin-bottom:0.6rem;display:flex;align-items:center;gap:8px}
+.rest-label::after{content:'';flex:1;height:1.5px;background:var(--stone-dark)}
+.restaurant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.restaurant-card{padding:11px 13px;background:var(--stone);border:1px solid var(--stone-dark);transition:border-color 0.2s;border-radius:var(--radius)}
+.restaurant-card:hover{border-color:var(--sol)}
+a.restaurant-name{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:3px;transition:color 0.2s}
+a.restaurant-name:hover{color:var(--terra)}
+.restaurant-type{font-size:12px;color:var(--ink-light);margin-bottom:3px;font-weight:300}
+.restaurant-stars{color:var(--sol);font-size:12px}
+.restaurant-price{font-size:12px;color:var(--sage);font-weight:500}
+
+/* Tips */
+.tips-box{margin-top:1.5rem;padding:1.25rem 1.25rem 1.25rem 1.5rem;border-left:3px solid var(--terra);background:linear-gradient(to right,rgba(192,80,42,0.06),transparent);border-radius:0 var(--radius) var(--radius) 0}
+.tips-title{font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--terra);margin-bottom:0.6rem}
+.tips-list{list-style:none}
+.tips-list li{font-size:13px;color:var(--ink-mid);padding:3px 0 3px 16px;position:relative;line-height:1.55;font-weight:300}
+.tips-list li::before{content:'→';position:absolute;left:0;color:var(--terra)}
+
+/* Map link */
+.map-link-bar{display:flex;align-items:center;gap:10px;padding:0.9rem 1.5rem;background:white;border:1px solid var(--stone-dark);border-top:1px solid var(--stone-dark);margin-top:-1px;font-size:13px;color:var(--ink-light)}
+.map-link-bar a{color:var(--azul);text-decoration:underline}
+
+/* Selection bar */
+.selection-bar{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 1.5rem;background:var(--ink);color:var(--white);gap:1rem;border:1px solid var(--stone-dark);border-top:none;margin-top:-1px}
+.sel-count{font-size:13px;color:rgba(250,250,247,0.6);letter-spacing:0.04em}
+.sel-count span{color:var(--terra-pale);font-weight:600;font-size:15px}
+.sel-review-btn{background:var(--sol);color:var(--ink);border:none;padding:9px 20px;font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:0.06em;cursor:pointer;transition:background 0.2s;flex-shrink:0;text-transform:uppercase;border-radius:var(--radius)}
+.sel-review-btn:hover{background:var(--sol-light)}
+
+/* Itinerary actions */
+.itinerary-actions{display:flex;gap:9px;flex-wrap:wrap;padding:1.25rem 1.5rem;background:var(--stone);border:1px solid var(--stone-dark);border-top:none;margin-top:-1px}
+.action-btn{display:flex;align-items:center;gap:7px;padding:9px 18px;font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;border:none;border-radius:var(--radius)}
+.action-btn.primary{background:var(--terra);color:var(--white)}
+.action-btn.primary:hover{background:var(--azul)}
+.action-btn.secondary{background:white;color:var(--ink);border:1px solid var(--stone-dark)}
+.action-btn.secondary:hover{border-color:var(--ink)}
+
+/* Review overlay */
+.review-overlay{display:none;position:fixed;inset:0 0 var(--nav-h) 0;background:var(--white);z-index:50;overflow-y:auto}
+.review-overlay.open{display:block}
+.review-header{background:var(--ink);color:var(--white);padding:1.5rem}
+.review-back{font-size:12px;letter-spacing:0.08em;color:rgba(250,250,247,0.45);cursor:pointer;margin-bottom:0.75rem;display:inline-block;transition:color 0.2s;border:none;background:none;font-family:var(--font-body);font-weight:500}
+.review-back:hover{color:var(--terra-pale)}
+.review-title{font-family:var(--font-display);font-size:28px;font-weight:400;color:var(--white);margin-bottom:0.3rem}
+.review-title em{font-style:italic;color:var(--terra-pale)}
+.review-sub{font-size:13px;color:rgba(250,250,247,0.55);font-weight:300}
+.review-body{max-width:860px;margin:0 auto;padding:1.5rem}
+.review-day-group{margin-bottom:1.5rem}
+.review-day-title{font-family:var(--font-display);font-size:17px;font-style:italic;font-weight:400;color:var(--ink);margin-bottom:0.75rem;padding-bottom:0.4rem;border-bottom:1px solid var(--stone-dark);display:flex;align-items:center;gap:9px}
+.review-day-num{width:26px;height:26px;background:var(--terra);color:var(--white);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;border-radius:50%;flex-shrink:0}
+.review-stop-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:0.5px solid var(--stone-dark)}
+.review-stop-row:last-child{border-bottom:none}
+.review-stop-time{font-size:11px;color:var(--sol);font-weight:600;width:52px;flex-shrink:0;letter-spacing:0.03em}
+.review-stop-icon{font-size:15px;flex-shrink:0}
+.review-stop-info{flex:1}
+a.review-stop-name{font-family:var(--font-display);font-size:15px;font-weight:500;color:var(--ink);text-decoration:none}
+a.review-stop-name:hover{color:var(--terra)}
+.review-stop-desc{font-size:11px;color:var(--ink-light);margin-top:1px;font-weight:300}
+.review-remove{width:24px;height:24px;border:none;background:none;color:var(--ink-light);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:color 0.2s;flex-shrink:0}
+.review-remove:hover{color:var(--terra)}
+.review-actions{display:flex;gap:9px;padding:1.25rem 1.5rem;background:var(--stone);border-top:1px solid var(--stone-dark);position:sticky;bottom:0}
+.review-empty{text-align:center;padding:3rem 2rem;font-family:var(--font-display);font-size:20px;font-style:italic;color:var(--ink-light)}
+
+/* Final trip */
+.trip-map-bar{background:white;border:1px solid var(--stone-dark);padding:0.9rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-light)}
+.trip-map-bar a{color:var(--azul);text-decoration:underline}
+.trip-tips{margin-top:1.5rem;padding:1.1rem 1.25rem;border-left:3px solid var(--terra);background:rgba(192,80,42,.07)}
+.trip-tips-title{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:0.6rem}
+.trip-tips ul{list-style:none}
+.trip-tips ul li{font-size:13px;color:var(--ink-mid);padding:3px 0 3px 15px;position:relative;line-height:1.5;font-weight:300}
+.trip-tips ul li::before{content:'→';position:absolute;left:0;color:var(--terra)}
+
+/* Results divider */
+.results-divider{display:flex;align-items:center;gap:12px;padding:1.25rem 0 1rem;flex-wrap:wrap}
+.results-divider span{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-light);white-space:nowrap}
+.results-divider-line{flex:1;height:1.5px;background:var(--stone-dark)}
+.regenerate-link{background:none;border:1px solid var(--stone-dark);color:var(--ink-light);font-family:var(--font-body);font-size:11px;padding:5px 12px;cursor:pointer;letter-spacing:0.05em;transition:all 0.2s;white-space:nowrap;font-weight:500;border-radius:var(--radius)}
+.regenerate-link:hover{border-color:var(--terra);color:var(--terra)}
+
+/* Add to trip sticky bar */
+.add-to-trip-bar{
+  position:sticky;bottom:var(--nav-h);
+  background:var(--ink);display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.5rem;gap:1rem;
+  box-shadow:0 -4px 24px rgba(28,25,23,0.2);
+  transition:opacity 0.3s;
+}
+.add-bar-left{display:flex;align-items:baseline;gap:6px}
+.add-bar-count{font-size:22px;font-weight:500;color:var(--terra-pale);font-family:var(--font-display)}
+.add-bar-label{font-size:12px;color:rgba(250,250,247,0.55);letter-spacing:0.04em}
+.add-to-trip-btn{
+  background:var(--terra);color:var(--white);border:none;
+  padding:11px 22px;font-family:var(--font-body);font-size:13px;font-weight:600;
+  letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:background 0.2s;
+  flex-shrink:0;white-space:nowrap;border-radius:var(--radius);
+}
+.add-to-trip-btn:hover{background:var(--azul)}
+.add-to-trip-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* Trip page saved trip */
+.trip-remove-btn{width:28px;height:28px;border:none;background:none;color:var(--ink-light);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:color 0.2s;flex-shrink:0}
+.trip-remove-btn:hover{color:var(--terra)}
+
+/* Visited checkbox */
+.visited-wrap{display:flex;align-items:center;cursor:pointer;flex-shrink:0;gap:5px;user-select:none}
+.visited-wrap input{display:none}
+.visited-box{
+  width:20px;height:20px;border-radius:50%;
+  border:1.5px solid var(--stone-dark);background:var(--stone);
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;flex-shrink:0;font-size:11px;
+}
+.visited-wrap input:checked + .visited-box{background:var(--sage);border-color:var(--sage);color:white}
+.visited-wrap input:checked + .visited-box::after{content:'✓';color:white;font-size:11px;font-weight:600}
+.stop-item.visited{opacity:0.5}
+.stop-item.visited .stop-name{text-decoration:line-through;color:var(--ink-light)}
+.visited-progress{
+  display:flex;align-items:center;gap:10px;
+  padding:0.75rem 1.5rem;background:var(--stone);
+  border:1px solid var(--stone-dark);border-top:none;
+  font-size:12px;color:var(--ink-light);font-weight:400;
+}
+.visited-progress-bar{flex:1;height:5px;background:var(--stone-dark);border-radius:3px;overflow:hidden}
+.visited-progress-fill{height:100%;background:var(--sage);border-radius:3px;transition:width 0.4s ease}
+.visited-progress-text{font-size:12px;color:var(--sage);font-weight:600;white-space:nowrap}
+
+/* Add manual location */
+.add-location-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px;background:none;border:1.5px dashed var(--stone-dark);
+  color:var(--ink-light);font-family:var(--font-body);font-size:12px;
+  letter-spacing:0.06em;cursor:pointer;transition:all 0.2s;margin-top:2px;font-weight:500;
+  border-radius:var(--radius);
+}
+.add-location-btn:hover{border-color:var(--terra);color:var(--terra)}
+.add-location-form{display:none;padding:12px 14px;background:var(--stone);border-top:1px solid var(--stone-dark)}
+.add-location-form.open{display:block}
+.add-loc-autocomplete{display:flex;flex-direction:column;gap:6px}
+.add-loc-search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.add-loc-search-wrap{flex:1;min-width:160px;position:relative}
+.add-loc-dropdown{
+  display:none;position:absolute;top:100%;left:0;right:0;
+  background:white;border:1px solid var(--stone-dark);
+  border-top:none;z-index:100;max-height:220px;overflow-y:auto;
+  box-shadow:0 6px 20px rgba(28,25,23,0.12);
+}
+.add-loc-dropdown.open{display:block}
+.add-loc-option{
+  padding:9px 12px;font-size:13px;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:0.5px solid var(--stone-dark);transition:background 0.15s;
+}
+.add-loc-option:last-child{border-bottom:none}
+.add-loc-option:hover,.add-loc-option.focused{background:var(--stone)}
+.add-loc-option-icon{font-size:14px;flex-shrink:0}
+.add-loc-option-info{flex:1;min-width:0}
+.add-loc-option-name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.add-loc-option-cat{font-size:11px;color:var(--ink-light)}
+.add-loc-option-badge{font-size:10px;color:var(--sol);background:rgba(232,150,42,0.1);padding:1px 5px;border-radius:2px;flex-shrink:0}
+.add-loc-hint{font-size:11px;color:var(--ink-light);letter-spacing:0.02em}
+.add-loc-manual-row{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  font-size:12px;color:var(--ink-light);cursor:pointer;
+  border-top:1px solid var(--stone-dark);background:var(--stone);
+}
+.add-loc-manual-row:hover{color:var(--ink)}
+.add-loc-input{
+  flex:1;min-width:150px;padding:8px 10px;
+  background:white;border:1.5px solid var(--stone-dark);
+  font-family:var(--font-body);font-size:13px;color:var(--ink);
+  outline:none;transition:border-color 0.2s;border-radius:var(--radius);
+}
+.add-loc-input:focus{border-color:var(--terra)}
+.add-loc-select{
+  padding:8px 10px;background:white;border:1.5px solid var(--stone-dark);
+  font-family:var(--font-body);font-size:13px;color:var(--ink);
+  outline:none;cursor:pointer;appearance:none;border-radius:var(--radius);
+}
+.add-loc-confirm{
+  padding:8px 16px;background:var(--terra);color:var(--white);
+  border:none;font-family:var(--font-body);font-size:12px;
+  font-weight:600;letter-spacing:0.06em;cursor:pointer;
+  text-transform:uppercase;transition:background 0.2s;white-space:nowrap;border-radius:var(--radius);
+}
+.add-loc-confirm:hover{background:var(--azul)}
+.add-loc-cancel{
+  padding:8px 12px;background:none;border:1.5px solid var(--stone-dark);
+  color:var(--ink-light);font-family:var(--font-body);font-size:12px;
+  cursor:pointer;transition:all 0.2s;border-radius:var(--radius);
+}
+.add-loc-cancel:hover{border-color:var(--ink);color:var(--ink)}
+.regen-notice{padding:0.6rem 1.5rem;background:rgba(200,146,42,0.07);font-size:12px;color:var(--ink-mid);border:1px solid var(--azul-pale);border-top:none;margin-top:-1px}
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE 1: HOME ══ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-columns"></div>
+    <div class="hero-content">
+      <div class="city-label">AI-Powered City Break Planner</div>
+      <h1 class="hero-title">Scopri<br><em>Roma</em><br><span class="sub-word">perfectly</span></h1>
+      <p class="hero-subtitle">Tell us your days, your pace, your passions.<br>We craft the perfect itinerary — curated, optimised, <em>eternally yours</em>.</p>
+      <button class="hero-cta" onclick="goTo('planner')"><span>✦ Inizia a pianificare</span></button>
+    </div>
+    <div class="hero-features">
+      <div class="hero-feat"><div class="feat-num">9</div><div class="feat-label">Interest categories</div></div>
+      <div class="hero-feat"><div class="feat-num">60+</div><div class="feat-label">Curated locations</div></div>
+      <div class="hero-feat"><div class="feat-num">5</div><div class="feat-label">Days max</div></div>
+    </div>
+    <div class="hero-mosaic"></div>
+  </section>
+</div>
+
+<!-- ══ PAGE 2: PLANNER ══ -->
+<div class="page" id="page-planner">
+  <div class="page-header">
+    <h1>Craft your <em>itinerary</em></h1>
+    <p>Answer a few questions — your perfect Roma awaits</p>
+  </div>
+  <div class="planner-wrap">
+
+    <!-- FORM -->
+    <div class="planner-form" id="planner-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Number of days</label>
+          <select class="form-select" id="num-days">
+            <option value="1">1 day — quick escape</option>
+            <option value="2">2 days — weekend break</option>
+            <option value="3" selected>3 days — classic Roma</option>
+            <option value="4">4 days — deep dive</option>
+            <option value="5">5 days — full immersion</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Travel pace</label>
+          <select class="form-select" id="pace">
+            <option value="relaxed">Relaxed — savour every moment</option>
+            <option value="balanced" selected>Balanced — best of both worlds</option>
+            <option value="intensive">Intensive — see everything</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget level</label>
+          <select class="form-select" id="budget">
+            <option value="budget">Budget — smart & savvy</option>
+            <option value="mid" selected>Mid-range — comfortable</option>
+            <option value="luxury">Luxury — no compromise</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Travelling with</label>
+          <select class="form-select" id="group-type">
+            <option value="solo">Solo explorer</option>
+            <option value="couple" selected>Couple / romantic</option>
+            <option value="friends">Friends group</option>
+            <option value="family">Family with kids</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your interests (pick all that apply)</label>
+        <div class="interests-grid" id="interests-grid" style="margin-top:6px">
+          <div class="interest-chip active" data-value="ancient"><span class="chip-icon">🏛️</span>Ancient Rome</div>
+          <div class="interest-chip" data-value="art"><span class="chip-icon">🎨</span>Art & Museums</div>
+          <div class="interest-chip active" data-value="vatican"><span class="chip-icon">⛪</span>Vatican & Churches</div>
+          <div class="interest-chip" data-value="food"><span class="chip-icon">🍝</span>Food & Cuisine</div>
+          <div class="interest-chip" data-value="piazzas"><span class="chip-icon">⛲</span>Piazzas & Fountains</div>
+          <div class="interest-chip" data-value="shopping"><span class="chip-icon">🛍️</span>Shopping</div>
+          <div class="interest-chip" data-value="nightlife"><span class="chip-icon">🍷</span>Wine & Nightlife</div>
+          <div class="interest-chip" data-value="gardens"><span class="chip-icon">🌿</span>Parks & Gardens</div>
+          <div class="interest-chip" data-value="neighbourhoods"><span class="chip-icon">🚶</span>Neighbourhoods</div>
+        </div>
+      </div>
+      <button class="generate-btn" id="generate-btn" onclick="generateItinerary()">
+        <span id="btn-text">✦ Generate my Roma itinerary</span>
+      </button>
+      <div class="error-box" id="error-box"></div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-state" id="loading-state">
+      <div class="loading-icon">🏛️</div>
+      <div class="loading-text" id="loading-text">Planning your Roman adventure...</div>
+      <div class="loading-sub" id="loading-sub">Tracing your route through the Eternal City</div>
+      <br>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- ITINERARY RESULT -->
+    <div id="itinerary-result" style="display:none; margin-top:1.5rem;">
+      <div class="results-divider">
+        <span>Your suggested locations</span>
+        <div class="results-divider-line"></div>
+        <button class="regenerate-link" onclick="generateItinerary()">↺ Generate new</button>
+      </div>
+      <div id="days-container"></div>
+      <div class="add-to-trip-bar" id="add-to-trip-bar">
+        <div class="add-bar-left">
+          <span class="add-bar-count"><span id="new-sel-num">0</span> new</span>
+          <span class="add-bar-label">locations selected</span>
+        </div>
+        <button class="add-to-trip-btn" id="add-to-trip-btn" onclick="addToTrip()">
+          ✦ Add to My Trip →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3: MY TRIP ══ -->
+<div class="page" id="page-trip">
+  <div class="trip-page-wrap">
+
+    <div class="empty-trip" id="empty-trip">
+      <div class="empty-trip-icon">🗺️</div>
+      <h3>Your trip is empty</h3>
+      <p>Go to Planner, generate locations and add your favourites here.</p>
+      <button class="empty-trip-btn" onclick="goTo('planner')">✦ Go to Planner</button>
+    </div>
+
+    <div id="saved-trip" style="display:none">
+      <div class="itinerary-header">
+        <div class="itinerary-meta">
+          <div class="meta-item"><strong id="trip-count">0</strong>Locations</div>
+          <div class="meta-item"><strong id="trip-days-count">0</strong>Days</div>
+        </div>
+        <div class="itinerary-title-h">My Roma Trip</div>
+      </div>
+      <div class="visited-progress" id="visited-progress">
+        <span>Progress</span>
+        <div class="visited-progress-bar"><div class="visited-progress-fill" id="visited-fill" style="width:0%"></div></div>
+        <span class="visited-progress-text" id="visited-text">0 / 0 visited</span>
+      </div>
+      <div id="trip-days-container"></div>
+      <div class="map-link-bar">
+        <span>🗺️</span>
+        <span>Full route → <a id="maps-link" href="#" target="_blank">Open in Google Maps</a></span>
+      </div>
+      <div class="itinerary-actions">
+        <button class="action-btn primary" onclick="downloadTripPDF()">⬇ Save as PDF</button>
+        <button class="action-btn secondary" onclick="clearTrip()">✕ Clear trip</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ REVIEW OVERLAY ══ -->
+<div class="review-overlay" id="review-overlay">
+  <div class="review-header">
+    <button class="review-back" onclick="closeReview()">← Back</button>
+    <div class="review-title">Your <em>selection</em></div>
+    <div class="review-sub" id="review-sub-text">Review and confirm your locations</div>
+  </div>
+  <div class="review-body" id="review-body"></div>
+  <div class="review-actions">
+    <button class="action-btn primary" onclick="buildTrip()">✦ Build my final trip →</button>
+    <button class="action-btn secondary" onclick="closeReview()">← Edit selection</button>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="goTo('home')">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" id="nav-planner" onclick="goTo('planner')">
+    <span class="nav-icon">✍️</span>
+    <span class="nav-label">Planner</span>
+  </button>
+  <button class="nav-item" id="nav-trip" onclick="goTo('trip')">
+    <span class="nav-icon">🗺️</span>
+    <span class="nav-label">My Trip</span>
+    <span class="nav-badge" id="trip-badge">0</span>
+  </button>
+</nav>
+
+<script>
+// ══ NAVIGATION ══
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+  state.currentPage = page;
+  saveState();
+}
+
+// ══ DATA — ROMA ══
+const STOPS = {
+  ancient:[
+    {name:"Colosseum",type:"sight",description:"The world's greatest amphitheatre — book timed entry months ahead, best at sunrise or dusk",tags:["Iconic","UNESCO"],highlight:true},
+    {name:"Roman Forum & Palatine Hill",type:"sight",description:"The beating heart of ancient Rome — senators, emperors, and 2,700 years of history underfoot",tags:["Ancient","UNESCO"],highlight:true},
+    {name:"Pantheon",type:"sight",description:"Best-preserved ancient building on earth — the oculus still opens to the sky, now ticketed",tags:["Ancient","Iconic"],highlight:true},
+    {name:"Circus Maximus",type:"sight",description:"Ancient chariot-racing stadium intact in the valley between the Aventine and Palatine",tags:["Ancient","Open Air"],highlight:false},
+    {name:"Baths of Caracalla",type:"sight",description:"Monumental imperial bathing complex — extraordinary scale, summer opera season held here",tags:["Imperial","Opera"],highlight:true},
+    {name:"Appian Way (Via Appia Antica)",type:"park",description:"The ancient road south — cobblestones, catacombs, pine trees and Roman tombs along the way",tags:["Ancient Road","Catacombs"],highlight:false},
+  ],
+  art:[
+    {name:"Borghese Gallery",type:"sight",description:"Rome's most intimate masterpiece collection — Bernini and Caravaggio, strictly 2-hour slots",tags:["Bernini","Caravaggio"],highlight:true},
+    {name:"Vatican Museums & Sistine Chapel",type:"sight",description:"Michelangelo's ceiling and a labyrinth of papal treasures — book far in advance",tags:["Michelangelo","Papal"],highlight:true},
+    {name:"Capitoline Museums",type:"sight",description:"World's oldest public museums — the original Marcus Aurelius bronze and the Capitoline Wolf",tags:["Oldest Museum","UNESCO"],highlight:true},
+    {name:"MAXXI Museum",type:"sight",description:"Zaha Hadid's fluid concrete masterwork — cutting-edge Italian and international contemporary art",tags:["Zaha Hadid","Contemporary"],highlight:false},
+    {name:"Palazzo Barberini",type:"sight",description:"Raphael's La Fornarina and Caravaggio's Judith — a Baroque palace with a Borromini staircase",tags:["Raphael","Baroque"],highlight:true},
+    {name:"Palazzo Massimo alle Terme",type:"sight",description:"Roman frescoes, mosaics and sculpture — the Villa Livia garden room alone is worth it",tags:["Frescoes","Mosaics"],highlight:false},
+  ],
+  vatican:[
+    {name:"St Peters Basilica",type:"sight",description:"Michelangelo's dome, Bernini's baldachin and the Pieta — free entry, arrive before 8am",tags:["Michelangelo","Free"],highlight:true},
+    {name:"St Peters Square",type:"sight",description:"Bernini's colonnade embracing 284 columns — the greatest public space in the world",tags:["Bernini","Iconic"],highlight:true},
+    {name:"Castel Sant Angelo",type:"sight",description:"Hadrian's mausoleum turned papal fortress — rooftop views and the Bridge of Angels",tags:["Hadrian","Views"],highlight:true},
+    {name:"Vatican Gardens",type:"park",description:"16 hectares of manicured Renaissance and English gardens — guided tour access only",tags:["Gardens","Guided"],highlight:false},
+    {name:"Basilica di San Giovanni in Laterano",type:"sight",description:"Rome's true cathedral — technically senior to St Peters, and far less crowded",tags:["Cathedral","Hidden Gem"],highlight:false},
+    {name:"Santa Maria Maggiore",type:"sight",description:"One of Rome's four major basilicas — 5th century mosaics still glittering in the apse",tags:["Mosaics","5th Century"],highlight:false},
+  ],
+  food:[
+    {name:"Campo de Fiori Market",type:"food",description:"Morning market in one of Rome's liveliest piazzas — evenings become a lively bar scene",tags:["Market","Morning"],highlight:true},
+    {name:"Testaccio Market",type:"food",description:"Rome's authentic neighbourhood food market — best suppli, sandwiches and local life",tags:["Local","Authentic"],highlight:true},
+    {name:"Trastevere Food Walk",type:"food",description:"Wander the cobblestone lanes of Trastevere sampling pizza al taglio, gelato, and artichokes",tags:["Trastevere","Street Food"],highlight:true},
+    {name:"Trionfale Market",type:"food",description:"Rome's largest covered market — where chefs and nonnas shop every morning",tags:["Covered Market","Chefs"],highlight:false},
+    {name:"Rione Prati Aperitivo",type:"food",description:"The neighbourhood behind the Vatican — excellent wine bars for Campari and cicchetti at dusk",tags:["Aperitivo","Campari"],highlight:false},
+    {name:"Jewish Ghetto Food Trail",type:"food",description:"Rome's oldest neighbourhood — artichokes alla giudia, filetti di baccala, and ricotta cake",tags:["Jewish","Artichokes"],highlight:true},
+  ],
+  piazzas:[
+    {name:"Trevi Fountain",type:"sight",description:"Rome's most spectacular fountain — go at dawn for near-empty photo opportunities",tags:["Baroque","Dawn"],highlight:true},
+    {name:"Piazza Navona",type:"sight",description:"Bernini's Four Rivers Fountain on the site of Domitian's ancient stadium — magical at night",tags:["Bernini","Baroque"],highlight:true},
+    {name:"Spanish Steps & Piazza di Spagna",type:"sight",description:"138 travertine steps connecting the city's two levels — Keats died in the house beside them",tags:["Romantic","Iconic"],highlight:true},
+    {name:"Piazza del Popolo",type:"sight",description:"Twin Baroque churches guard Rome's ancient northern gate — Flaminian obelisk at the centre",tags:["Twin Churches","Obelisk"],highlight:false},
+    {name:"Piazza Venezia & Altare della Patria",type:"sight",description:"The Wedding Cake monument with free rooftop views across the entire city",tags:["Free Views","Monument"],highlight:true},
+    {name:"Piazza Farnese",type:"sight",description:"The quietest great piazza in Rome — two Egyptian granite baths as fountains, French Embassy",tags:["Quiet","Hidden Gem"],highlight:false},
+  ],
+  shopping:[
+    {name:"Via Condotti & Via Borgognona",type:"shop",description:"Rome's luxury fashion mile — Valentino, Gucci, Bulgari, Prada and Ferragamo",tags:["Luxury","Designer"],highlight:true},
+    {name:"Porta Portese Flea Market",type:"shop",description:"Rome's legendary Sunday flea market — 7am to 2pm, treasure hunters and pickpockets alike",tags:["Sunday","Flea Market"],highlight:true},
+    {name:"Campo de Fiori Sunday Antiques",type:"shop",description:"Sunday morning antique market — Roman coins, vintage prints and curiosities",tags:["Antiques","Sunday"],highlight:false},
+    {name:"Via del Corso",type:"shop",description:"Rome's main shopping street — high street brands, bookshops, and a Baroque church every 50m",tags:["High Street","Central"],highlight:false},
+    {name:"Prati Deli Shops",type:"shop",description:"Artisan food shops, wine bars and boutiques — the city's best local deli scene",tags:["Artisan","Deli"],highlight:true},
+    {name:"Trastevere Artisan Workshops",type:"shop",description:"Independent ceramic, leather and jewellery workshops hidden in the medieval lanes",tags:["Artisan","Ceramic"],highlight:false},
+  ],
+  nightlife:[
+    {name:"Pigneto Neighbourhood Bars",type:"food",description:"Rome's coolest working-class neighbourhood — craft beer, natural wine, the real young Romans",tags:["Local","Craft Beer"],highlight:true},
+    {name:"Trastevere Bar Hopping",type:"food",description:"Rome's most atmospheric neighbourhood after dark — Bar San Calisto and neighbourhood wine bars",tags:["Atmospheric","Classic"],highlight:true},
+    {name:"Freni e Frizioni",type:"food",description:"Trastevere aperitivo institution — the spritz arrives with a vast free buffet from 7pm",tags:["Spritz","Aperitivo"],highlight:true},
+    {name:"Il Sorpasso Wine Bar",type:"food",description:"Prati wine bar with exceptional Italian natural wines and cicchetti — beloved by locals",tags:["Natural Wine","Prati"],highlight:false},
+    {name:"Salotto 42",type:"food",description:"Design-bar opposite the Temple of Hadrian — cocktails among ancient columns at sunset",tags:["Cocktails","Columns"],highlight:true},
+    {name:"Bar del Fico",type:"food",description:"Shaded piazza near Piazza Navona — excellent negroni and Romans watching Romans",tags:["Negroni","Historic Centre"],highlight:false},
+  ],
+  gardens:[
+    {name:"Villa Borghese Gardens",type:"park",description:"Rome's Central Park — rent a rowboat on the lake, or stroll to the Pincio terrace for the panorama",tags:["Rowboat","Views"],highlight:true},
+    {name:"Pincio Terrace Viewpoint",type:"park",description:"Rome's most photographed panorama — best at golden hour looking over Piazza del Popolo",tags:["Panorama","Golden Hour"],highlight:true},
+    {name:"Gianicolo Hill & Garibaldi",type:"park",description:"Rome's highest viewpoint — the noon cannon fires daily, panoramic views to the Apennines",tags:["Viewpoint","Cannon"],highlight:true},
+    {name:"Villa Doria Pamphilj",type:"park",description:"Rome's largest park — 184 hectares of Baroque gardens and woodland, rarely visited by tourists",tags:["Largest Park","Quiet"],highlight:false},
+    {name:"Orange Garden (Giardino degli Aranci)",type:"park",description:"Aventine Hill's hidden gem — orange trees and a famous keyhole view of St Peters dome",tags:["Keyhole View","Hidden"],highlight:true},
+    {name:"Palatine Hill Gardens",type:"park",description:"Imperial gardens above the Forum — Farnese orangery, wild flowers and extraordinary views",tags:["Imperial","Wildflowers"],highlight:false},
+  ],
+  neighbourhoods:[
+    {name:"Trastevere",type:"sight",description:"Rome's most romantic neighbourhood — medieval lanes, ivy-covered facades, and the best aperitivo",tags:["Medieval","Romantic"],highlight:true},
+    {name:"Testaccio",type:"sight",description:"Rome's authentic working-class quarter built on an ancient artificial hill of amphorae",tags:["Authentic","Local"],highlight:true},
+    {name:"Monti",type:"sight",description:"Rome's hippest village — vintage boutiques, artisan workshops and craft cocktail bars in cobbled lanes",tags:["Vintage","Craft"],highlight:true},
+    {name:"Pigneto",type:"sight",description:"Rome's coolest neighbourhood — Pasolini's old haunt, now full of street art and wine bars",tags:["Street Art","Pasolini"],highlight:false},
+    {name:"Prati",type:"sight",description:"Elegant neighbourhood beside the Vatican — Liberty-style palazzi and Rome's best food shops",tags:["Elegant","Liberty"],highlight:false},
+    {name:"Garbatella",type:"sight",description:"1920s garden city neighbourhood — extraordinary rationalist architecture and zero tourists",tags:["Rationalist","Hidden"],highlight:false},
+  ]
+};
+
+const RESTAURANTS={
+  budget:[
+    {name:"Da Enzo al 29",type:"Classic Roman trattoria, Trastevere",stars:5,price:"€€"},
+    {name:"Pizzarium Bonci",type:"Pizza al taglio by Rome's best pizzaiolo",stars:5,price:"€"},
+    {name:"Tonnarello",type:"Cacio e pepe and carbonara since 1949",stars:4,price:"€€"},
+    {name:"Suppli Roma",type:"Roman street food — best suppli in town",stars:5,price:"€"},
+    {name:"Trattoria Da Cesare",type:"No-frills Roman classics in Prati",stars:4,price:"€€"},
+    {name:"Bar San Calisto",type:"Legendary Trastevere bar — beer and maritozzi",stars:4,price:"€"},
+  ],
+  mid:[
+    {name:"Flavio al Velavevodetto",type:"Roman cuisine inside Monte Testaccio",stars:5,price:"€€€"},
+    {name:"Roscioli",type:"Legendary deli-restaurant near Campo de Fiori",stars:5,price:"€€€"},
+    {name:"Il Sorpasso",type:"Natural wine and Roman bites, Prati",stars:5,price:"€€€"},
+    {name:"Osteria dell Angelo",type:"Fixed-price Roman menu, Prati",stars:4,price:"€€€"},
+    {name:"Settimio all Arancio",type:"Traditional Roman near the Pantheon",stars:4,price:"€€€"},
+    {name:"Da Remo",type:"Best thin-crust Roman pizza in Testaccio",stars:5,price:"€€"},
+  ],
+  luxury:[
+    {name:"La Pergola",type:"Rome's only 3-Michelin-star — Hotel Cavalieri rooftop",stars:5,price:"€€€€€"},
+    {name:"Il Pagliaccio",type:"Michelin 2-star — creative Italian fine dining",stars:5,price:"€€€€"},
+    {name:"Acquolina",type:"Michelin 1-star — elevated Roman seafood cuisine",stars:5,price:"€€€€"},
+    {name:"Imago",type:"Michelin 1-star — panoramic rooftop at Hassler Hotel",stars:5,price:"€€€€€"},
+    {name:"Metamorfosi",type:"Michelin 1-star — experimental Italian, Parioli",stars:4,price:"€€€€"},
+    {name:"Glass Hostaria",type:"Michelin 1-star — contemporary Italian in Trastevere",stars:5,price:"€€€€"},
+  ]
+};
+
+const TIPS={
+  ancient:["Book Colosseum + Forum combo tickets well in advance — same-day queues are 2+ hours","The Palatine Hill ticket includes the Forum — always buy the combined ticket","Arrive at the Pantheon before 10am to beat the crowds — entry is now ticketed"],
+  art:["Borghese Gallery strictly limits to 180 people — book months ahead in peak season","Vatican Museums are best on Wednesday mornings when the Pope has audience elsewhere","MAXXI is free on the last Sunday of each month"],
+  vatican:["St Peters is free but has a dress code — cover knees and shoulders","The dome climb is 320 steps — go early for the best light and fewest people","Castel Sant Angelo stays open until 11pm in summer — unmissable at night"],
+  food:["Lunch is the main meal — look for a menu del giorno for 12-15 EUR including wine","Never eat at restaurants with photos on the menus near major monuments","Real Roman pasta: cacio e pepe, carbonara, amatriciana, gricia — learn to recognise them"],
+  piazzas:["Trevi Fountain at 6am is almost empty — completely different from daytime","Piazza Navona is best visited at night when the fountains are lit","The Spanish Steps are off-limits for picnicking — sit at a bar instead"],
+  shopping:["Via Condotti is pedestrianised — best on weekday mornings","Porta Portese market is enormous — wear a crossbody bag and go straight to the back stalls","Sunday antique markets are closed by 2pm — arrive early"],
+  nightlife:["Aperitivo hour is 6-8pm — many bars include free food with drinks","Rome nightlife starts late — dinner at 9pm, bars from 11pm, clubs from 1am","Trastevere gets crowded on summer weekends — explore Pigneto instead"],
+  gardens:["Pincio terrace is spectacular at sunset — go 30 min before golden hour","The Gianicolo cannon fires at noon daily — be nearby to hear it","Orange Garden is tiny but the keyhole view of St Peters dome is unmissable"],
+  neighbourhoods:["Monti is best on weekday mornings — vintage shops and craft coffee","Testaccio market is only open mornings, Monday to Saturday","Trastevere gets tourist-heavy in summer evenings — arrive for aperitivo at 6pm"],
+};
+
+const TAGLINES={
+  ancient:"Walking through 2,700 years of empire, republic and eternal civilisation",
+  art:"From Michelangelo's ceiling to Bernini's marble — Rome's artistic legacy has no equal",
+  vatican:"The Eternal City's spiritual heart — papal grandeur, Renaissance genius, Byzantine gold",
+  food:"La cucina romana — market-fresh, ancient-recipe, neighbourhood-honest food culture",
+  piazzas:"Rome's living rooms — baroque fountains, ancient obelisks and the theatre of daily life",
+  shopping:"From Valentino on Via Condotti to Porta Portese flea market — shopping Roman style",
+  nightlife:"La dolce vita after dark — spritz, natural wine, and cobblestone bar-hopping",
+  gardens:"Rome's green hills — panoramic terraces, imperial gardens and the city's greatest views",
+  neighbourhoods:"The real Rome lives in its rioni — Trastevere, Monti, Testaccio and beyond",
+};
+
+// ══ STATE ══
+let state = {
+  masterSelection: [],
+  newSelections:   [],
+  currentShown:    [],
+  visited:         [],
+  lastItinerary:   null,
+  currentPage:     'home',
+  prefs: {days:'3',pace:'balanced',budget:'mid',group:'couple',interests:['ancient','vatican']}
+};
+
+const SCHEMA_VERSION = 6;
+
+function saveState() {
+  try { localStorage.setItem('roma_state', JSON.stringify({...state, _v: SCHEMA_VERSION})); } catch(e){}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('roma_state');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (!saved._v || saved._v < SCHEMA_VERSION) {
+        const savedMaster = Array.isArray(saved.masterSelection) ? saved.masterSelection : [];
+        localStorage.removeItem('roma_state');
+        if (savedMaster.length > 0) { state.masterSelection = savedMaster; saveState(); }
+        return;
+      }
+      if (Array.isArray(saved.masterSelection)) state.masterSelection = saved.masterSelection;
+      if (Array.isArray(saved.currentShown)) state.currentShown = saved.currentShown;
+      if (Array.isArray(saved.newSelections)) state.newSelections = saved.newSelections;
+      if (Array.isArray(saved.visited)) state.visited = saved.visited;
+      if (saved.lastItinerary) state.lastItinerary = saved.lastItinerary;
+      if (saved.currentPage) state.currentPage = saved.currentPage;
+      if (saved.prefs) state.prefs = {...state.prefs, ...saved.prefs};
+    }
+  } catch(e){ console.warn('loadState error:', e); }
+}
+
+function restoreUI() {
+  const {days,pace,budget,group,interests} = state.prefs;
+  if (days) document.getElementById('num-days').value = days;
+  if (pace) document.getElementById('pace').value = pace;
+  if (budget) document.getElementById('budget').value = budget;
+  if (group) document.getElementById('group-type').value = group;
+  if (interests) {
+    document.querySelectorAll('.interest-chip').forEach(c => {
+      c.classList.toggle('active', interests.includes(c.dataset.value));
+    });
+  }
+  if (state.lastItinerary && state.lastItinerary.days && state.lastItinerary.days.length) {
+    renderItinerary(state.lastItinerary);
+  }
+  renderTrip();
+  updateBadge();
+  updateNewSelCount();
+  const page = (state.currentPage === 'trip' && state.masterSelection.length === 0) ? 'home' : (state.currentPage || 'home');
+  goTo(page);
+}
+
+function updateBadge() {
+  const n = state.masterSelection.length;
+  const badge = document.getElementById('trip-badge');
+  badge.textContent = n;
+  badge.classList.toggle('visible', n > 0);
+}
+
+// ══ INTEREST CHIPS ══
+document.querySelectorAll('.interest-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.classList.toggle('active');
+    state.prefs.interests = [...document.querySelectorAll('.interest-chip.active')].map(c => c.dataset.value);
+    saveState();
+  });
+});
+
+// ══ GENERATE ══
+async function generateItinerary() {
+  const days = document.getElementById('num-days').value;
+  const pace = document.getElementById('pace').value;
+  const budget = document.getElementById('budget').value;
+  const group = document.getElementById('group-type').value;
+  const interests = [...document.querySelectorAll('.interest-chip.active')].map(c => c.dataset.value);
+
+  if (interests.length === 0) {
+    const err = document.getElementById('error-box');
+    err.textContent = 'Please select at least one interest.';
+    err.classList.add('visible');
+    return;
+  }
+  document.getElementById('error-box').classList.remove('visible');
+  state.prefs = {days, pace, budget, group, interests};
+  saveState();
+
+  document.getElementById('itinerary-result').style.display = 'none';
+  const loading = document.getElementById('loading-state');
+  loading.classList.add('visible');
+  const btn = document.getElementById('generate-btn');
+  btn.disabled = true;
+  loading.scrollIntoView({behavior:'smooth', block:'start'});
+
+  const msgs = [
+    ['Tracing your route through Roma...','Mapping the ancient stones and baroque piazzas'],
+    ['Curating experiences...','Matching your interests to the Eternal City'],
+    ['Finding hidden gems...','From Monti lanes to the Aventine keyhole'],
+    ['Finalising your guide...','Adding local tips — almost ready'],
+  ];
+  let mi = 0;
+  const interval = setInterval(() => {
+    mi = (mi+1) % msgs.length;
+    document.getElementById('loading-text').textContent = msgs[mi][0];
+    document.getElementById('loading-sub').textContent = msgs[mi][1];
+  }, 2400);
+
+  await new Promise(r => setTimeout(r, 2000));
+  clearInterval(interval);
+
+  const savedNames = new Set(state.masterSelection.map(s => s.name));
+  const currentShown = new Set(state.currentShown || []);
+  const pools = interests.map(i => (STOPS[i]||[]).slice());
+  const stopsPerDay = {relaxed:3,balanced:4,intensive:5}[pace]||4;
+  const totalNeeded = parseInt(days) * stopsPerDay;
+
+  const stopPool = [];
+  const usedNames = new Set();
+  let round = 0;
+  while (stopPool.length < totalNeeded + 4) {
+    let added = 0;
+    for (let i = 0; i < pools.length; i++) {
+      const s = pools[i][round];
+      if (s && !usedNames.has(s.name) && !savedNames.has(s.name) && !currentShown.has(s.name)) {
+        stopPool.push(s); usedNames.add(s.name); added++;
+      }
+    }
+    round++;
+    if (added === 0) break;
+  }
+  if (stopPool.length === 0) {
+    round = 0;
+    while (stopPool.length < totalNeeded + 4) {
+      let added = 0;
+      for (let i = 0; i < pools.length; i++) {
+        const s = pools[i][round];
+        if (s && !usedNames.has(s.name) && !savedNames.has(s.name)) {
+          stopPool.push(s); usedNames.add(s.name); added++;
+        }
+      }
+      round++;
+      if (added === 0) break;
+    }
+  }
+
+  state.currentShown = stopPool.map(s => s.name);
+
+  const times = ["9:00 AM","10:30 AM","12:00 PM","2:30 PM","4:30 PM","6:30 PM"];
+  const titleSets = {
+    ancient:["Ancient Stones & Imperial Glory","The Republic & the Empire","Walking Through History"],
+    art:["Masterpieces & Hidden Studios","From Raphael to Caravaggio","The Grand Art Tour"],
+    vatican:["The Vatican & Sacred Roma","Domes, Basilicas & Papal Art","Sacred Heart of the Eternal City"],
+    food:["Morning Markets & Roman Tables","Trattoria Trails & Wine Bars","La Cucina Romana"],
+    piazzas:["Fountains, Steps & Baroque Grandeur","The Great Piazzas of Roma","Travertine & Water"],
+    shopping:["Via Condotti to Porta Portese","Artisans, Antiques & Fashion","The Roman Shopping Trail"],
+    nightlife:["Aperitivo Hour & After Dark","Wine Bars & Roman Nights","La Dolce Vita Evening"],
+    gardens:["Hills, Gardens & Panoramas","The Green Roma","Terraces, Parks & Views"],
+    neighbourhoods:["Trastevere, Monti & the Rioni","Walking the Real Roma","Off the Tourist Trail"],
+  };
+  const titleSet = titleSets[interests[0]] || ["Day One","Day Two","Day Three","Day Four","Day Five"];
+  const rests = RESTAURANTS[budget] || RESTAURANTS.mid;
+  const daysArr = [];
+  let si = 0;
+  for (let d = 1; d <= parseInt(days); d++) {
+    const dayStops = stopPool.slice(si, si+stopsPerDay).map((s,i) => ({...s, time:times[i]||times[times.length-1]}));
+    si += stopsPerDay;
+    daysArr.push({
+      day: d,
+      title: titleSet[(d-1) % titleSet.length],
+      stops: dayStops,
+      restaurants: [rests[(d*2-2)%rests.length], rests[(d*2-1)%rests.length]]
+    });
+  }
+
+  let allTips = [];
+  interests.forEach(i => { if(TIPS[i]) allTips.push(...TIPS[i]); });
+  const itinerary = {
+    tagline: TAGLINES[interests[0]] || "Your perfectly curated Barcelona experience",
+    days: daysArr,
+    tips: [...new Set(allTips)].slice(0,3)
+  };
+
+  state.lastItinerary = itinerary;
+  saveState();
+  loading.classList.remove('visible');
+  btn.disabled = false;
+  state.newSelections = [];
+  renderItinerary(itinerary);
+  document.getElementById('itinerary-result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderItinerary(itinerary) {
+  const typeEmoji = {sight:'🏛️',food:'🍽️',transport:'🚇',shop:'🛍️',park:'🌿'};
+  const typeClass = {sight:'icon-sight',food:'icon-food',transport:'icon-transport',shop:'icon-shop',park:'icon-park'};
+  const savedNames = new Set(state.masterSelection.map(s => s.name));
+  const container = document.getElementById('days-container');
+  container.innerHTML = '';
+
+  itinerary.days.forEach((day, idx) => {
+    const section = document.createElement('div');
+    section.className = 'day-section';
+
+    const stopsHTML = day.stops.map(stop => {
+      const gurl = `https://www.google.com/search?q=${encodeURIComponent(stop.name+' Roma')}`;
+      const alreadySaved = savedNames.has(stop.name);
+      return `<div class="stop-item${alreadySaved?' deselected':''}">
+        <div class="stop-time-col">
+          <div class="stop-icon ${typeClass[stop.type]||'icon-sight'}">${typeEmoji[stop.type]||'📍'}</div>
+          <div class="stop-time">${stop.time}</div>
+        </div>
+        <div class="stop-content">
+          <div class="stop-name-row">
+            <label class="stop-checkbox-wrap">
+              <input type="checkbox" class="stop-checkbox" ${alreadySaved?'disabled':''}
+                data-name="${stop.name}" data-day="${day.day}" data-daytitle="${day.title}"
+                data-time="${stop.time}" data-type="${stop.type}"
+                data-desc="${stop.description.replace(/"/g,'&quot;')}"
+                data-google="${gurl}"
+                onchange="toggleStop(this)">
+              <span class="stop-checkmark">${alreadySaved?'<span style="font-size:10px;color:var(--terra)">✓</span>':''}</span>
+            </label>
+            <a class="stop-name" href="${gurl}" target="_blank" rel="noopener">${stop.name}${alreadySaved?' <span style="font-size:10px;color:var(--terra);font-family:var(--font-body);font-weight:500">✓ in trip</span>':''} <span class="ext-icon">↗</span></a>
+          </div>
+          <div class="stop-desc">${stop.description}</div>
+          <div class="stop-tags">${(stop.tags||[]).map(t=>`<span class="stop-tag${stop.highlight?' highlight':''}">${t}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const stars = n => '★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+    const restHTML = day.restaurants?.length ? `
+      <div class="restaurant-section">
+        <div class="rest-label">Recommended nearby</div>
+        <div class="restaurant-grid">
+          ${day.restaurants.map(r => {
+            const gurl = `https://www.google.com/search?q=${encodeURIComponent(r.name+' Barcelona restaurant')}`;
+            return `<div class="restaurant-card">
+              <a class="restaurant-name" href="${gurl}" target="_blank" rel="noopener">${r.name} <span class="ext-icon">↗</span></a>
+              <div class="restaurant-type">${r.type}</div>
+              <div class="restaurant-stars">${stars(r.stars||4)}</div>
+              <div class="restaurant-price">${r.price}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>` : '';
+
+    const tipsHTML = idx === itinerary.days.length-1 && itinerary.tips?.length ? `
+      <div class="tips-box">
+        <div class="tips-title">Local insider tips</div>
+        <ul class="tips-list">${itinerary.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      </div>` : '';
+
+    section.innerHTML = `
+      <div class="day-header${idx===0?' open':''}" onclick="toggleDay(this)">
+        <div class="day-number">${day.day}</div>
+        <div class="day-title-text">${day.title}</div>
+        <div class="day-toggle">▾</div>
+      </div>
+      <div class="day-body${idx===0?' open':''}">
+        ${stopsHTML}${restHTML}${tipsHTML}
+      </div>`;
+    container.appendChild(section);
+  });
+
+  document.getElementById('itinerary-result').style.display = 'block';
+  state.newSelections = state.newSelections || [];
+  updateNewSelCount();
+}
+
+function toggleStop(cb) {
+  if (!state.newSelections) state.newSelections = [];
+  const data = {
+    name:cb.dataset.name, day:cb.dataset.day, daytitle:cb.dataset.daytitle,
+    time:cb.dataset.time, type:cb.dataset.type, desc:cb.dataset.desc, google:cb.dataset.google
+  };
+  if (cb.checked) {
+    if (!state.newSelections.find(s => s.name === data.name)) state.newSelections.push(data);
+  } else {
+    state.newSelections = state.newSelections.filter(s => s.name !== data.name);
+  }
+  cb.closest('.stop-item').classList.toggle('deselected', !cb.checked);
+  updateNewSelCount();
+}
+
+function updateNewSelCount() {
+  const n = (state.newSelections||[]).length;
+  const el = document.getElementById('new-sel-num');
+  if (el) el.textContent = n;
+  const btn = document.getElementById('add-to-trip-btn');
+  if (btn) btn.disabled = n === 0;
+}
+
+function addToTrip() {
+  const newSels = state.newSelections || [];
+  if (newSels.length === 0) return;
+  const existingNames = new Set(state.masterSelection.map(s => s.name));
+  newSels.forEach(s => { if (!existingNames.has(s.name)) state.masterSelection.push(s); });
+  redistributeHours();
+  state.newSelections = [];
+  saveState();
+  updateBadge();
+  document.querySelectorAll('.stop-checkbox:checked').forEach(cb => {
+    cb.disabled = true; cb.checked = false;
+    const item = cb.closest('.stop-item');
+    item.classList.add('deselected');
+    const checkmark = item.querySelector('.stop-checkmark');
+    if (checkmark) checkmark.innerHTML = '<span style="font-size:10px;color:var(--terra)">✓</span>';
+    const nameEl = item.querySelector('.stop-name');
+    if (nameEl && !nameEl.innerHTML.includes('in trip')) {
+      nameEl.innerHTML = nameEl.innerHTML.replace('<span class="ext-icon">', '<span style="font-size:10px;color:var(--terra);font-family:var(--font-body);font-weight:500">✓ in trip</span> <span class="ext-icon">');
+    }
+  });
+  updateNewSelCount();
+  const bar = document.getElementById('add-to-trip-bar');
+  if (bar) { bar.style.background='var(--sage)'; setTimeout(()=>bar.style.background='var(--ink)',800); }
+  renderTrip();
+}
+
+function redistributeHours() {
+  const TIMES = ["8:30 AM","9:30 AM","10:30 AM","11:30 AM","1:00 PM","2:30 PM","4:00 PM","5:30 PM","7:00 PM","8:30 PM"];
+  const byDay = {};
+  state.masterSelection.forEach(s => {
+    const d = s.day || '1';
+    if (!byDay[d]) byDay[d] = [];
+    byDay[d].push(s);
+  });
+  Object.keys(byDay).forEach(d => {
+    byDay[d].forEach((s, i) => { s.time = TIMES[i] || `${9 + i}:00 AM`; });
+  });
+}
+
+function renderTrip() {
+  const master = state.masterSelection;
+  if (!master.length) {
+    document.getElementById('empty-trip').style.display = 'block';
+    document.getElementById('saved-trip').style.display = 'none';
+    return;
+  }
+  document.getElementById('empty-trip').style.display = 'none';
+  document.getElementById('saved-trip').style.display = 'block';
+
+  const typeEmoji = {sight:'🏛️',food:'🍽️',transport:'🚇',shop:'🛍️',park:'🌿'};
+  const byDay = {};
+  master.forEach(s => {
+    const d = s.day||'1';
+    if (!byDay[d]) byDay[d] = {title:s.daytitle||`Day ${d}`,stops:[]};
+    byDay[d].stops.push(s);
+  });
+
+  document.getElementById('trip-count').textContent = master.length;
+  document.getElementById('trip-days-count').textContent = Object.keys(byDay).length;
+  const mapsUrl = `https://www.google.com/maps/dir/${master.map(s=>encodeURIComponent(s.name+' Roma')).join('/')}`;
+  document.getElementById('maps-link').href = mapsUrl;
+
+  const container = document.getElementById('trip-days-container');
+  container.innerHTML = '';
+
+  Object.keys(byDay).sort((a,b)=>parseInt(a)-parseInt(b)).forEach(d => {
+    const g = byDay[d];
+    const section = document.createElement('div');
+    section.className = 'day-section';
+    const stopsHTML = g.stops.map(s => {
+      const mapUrl = `https://www.google.com/maps/search/${encodeURIComponent(s.name+' Roma')}`;
+      const isVisited = (state.visited || []).includes(s.name);
+      const safeId = s.name.replace(/[^a-zA-Z0-9]/g,'_');
+      return `<div class="stop-item${isVisited?' visited':''}" id="trip-stop-${safeId}">
+        <div class="stop-time-col">
+          <div class="stop-icon ${{'sight':'icon-sight','food':'icon-food','shop':'icon-shop','park':'icon-park','transport':'icon-transport'}[s.type]||'icon-sight'}">${typeEmoji[s.type]||'📍'}</div>
+          <div class="stop-time">${s.time||''}</div>
+        </div>
+        <div class="stop-content">
+          <div class="stop-name-row">
+            <label class="visited-wrap" title="Mark as visited">
+              <input type="checkbox" ${isVisited?'checked':''} onchange="toggleVisited('${s.name.replace(/'/g,"\\'")}',this)">
+              <span class="visited-box"></span>
+            </label>
+            <a class="stop-name" href="${s.google}" target="_blank" rel="noopener">${s.name} <span class="ext-icon">↗</span></a>
+            <a href="${mapUrl}" target="_blank" style="margin-left:auto;font-size:10px;color:var(--sol);text-decoration:none;padding:2px 7px;border:1px solid var(--sol);flex-shrink:0;border-radius:3px">📍</a>
+            <button class="trip-remove-btn" onclick="removeFromTrip('${s.name.replace(/'/g,"\\'")}')">✕</button>
+          </div>
+          <div class="stop-desc">${s.desc}</div>
+        </div>
+      </div>`;
+    }).join('');
+    section.innerHTML = `
+      <div class="day-header open" onclick="toggleDay(this)">
+        <div class="day-number">${d}</div>
+        <div class="day-title-text">${g.title}</div>
+        <div class="day-toggle">▾</div>
+      </div>
+      <div class="day-body open">
+        ${stopsHTML}
+        <div class="add-location-form" id="add-form-day-${d}">
+          <div class="add-loc-autocomplete">
+            <div class="add-loc-search-row">
+              <div class="add-loc-search-wrap">
+                <input class="add-loc-input" type="text"
+                  placeholder="Search or type a location..."
+                  id="add-input-day-${d}"
+                  autocomplete="off"
+                  oninput="onAddInput('${d}')"
+                  onkeydown="onAddKeydown(event,'${d}')">
+                <div class="add-loc-dropdown" id="add-dropdown-day-${d}"></div>
+              </div>
+              <select class="add-loc-select" id="add-type-day-${d}">
+                <option value="sight">🏛 Sight</option>
+                <option value="food">🍽 Food</option>
+                <option value="shop">🛍 Shop</option>
+                <option value="park">🌿 Park</option>
+              </select>
+              <button class="add-loc-confirm" onclick="confirmAddLocation('${d}')">✦ Add</button>
+              <button class="add-loc-cancel" onclick="cancelAddLocation('${d}')">✕</button>
+            </div>
+            <div class="add-loc-hint" id="add-hint-day-${d}">Type to search from 60+ Roma locations, or enter any name</div>
+          </div>
+        </div>
+        <button class="add-location-btn" id="add-btn-day-${d}" onclick="showAddForm('${d}')">+ Add a location to Day ${d}</button>
+      </div>`;
+    container.appendChild(section);
+  });
+
+  const tips = state.lastItinerary?.tips || [];
+  if (tips.length) {
+    const tipDiv = document.createElement('div');
+    tipDiv.className = 'trip-tips'; tipDiv.style.margin = '0 0 1rem';
+    tipDiv.innerHTML = `<div class="trip-tips-title">Local insider tips</div><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+    container.appendChild(tipDiv);
+  }
+  updateVisitedProgress();
+}
+
+function showAddForm(day) {
+  document.getElementById('add-form-day-' + day).classList.add('open');
+  document.getElementById('add-btn-day-' + day).style.display = 'none';
+  setTimeout(() => document.getElementById('add-input-day-' + day).focus(), 50);
+}
+
+function cancelAddLocation(day) {
+  document.getElementById('add-form-day-' + day).classList.remove('open');
+  document.getElementById('add-btn-day-' + day).style.display = '';
+  document.getElementById('add-input-day-' + day).value = '';
+  closeDropdown(day);
+  delete window._addSelected;
+}
+
+function getAllStops() {
+  const all = [];
+  const catLabel = {art:'Art',food:'Food',architecture:'Architecture',shopping:'Shopping',beaches:'Beaches',nightlife:'Nightlife',history:'History',music:'Music',parks:'Parks'};
+  const typeEmoji = {sight:'🏛️',food:'🍽️',shop:'🛍️',park:'🌿',transport:'🚇'};
+  Object.keys(STOPS).forEach(cat => {
+    STOPS[cat].forEach(s => {
+      all.push({
+        name: s.name,
+        type: s.type,
+        category: catLabel[cat] || cat,
+        desc: s.description,
+        emoji: typeEmoji[s.type] || '📍',
+        google: `https://www.google.com/search?q=${encodeURIComponent(s.name+' Roma')}`
+      });
+    });
+  });
+  return all;
+}
+
+let _focusedIdx = -1;
+
+function onAddInput(day) {
+  const input = document.getElementById('add-input-day-' + day);
+  const dropdown = document.getElementById('add-dropdown-day-' + day);
+  const hint = document.getElementById('add-hint-day-' + day);
+  const q = input.value.trim().toLowerCase();
+  delete window._addSelected;
+  _focusedIdx = -1;
+  if (q.length < 1) { closeDropdown(day); return; }
+  const inTrip = new Set(state.masterSelection.map(s => s.name.toLowerCase()));
+  const results = getAllStops().filter(s => s.name.toLowerCase().includes(q) && !inTrip.has(s.name.toLowerCase())).slice(0, 8);
+  if (results.length === 0) {
+    dropdown.innerHTML = `<div class="add-loc-manual-row">➕ Add "<strong>${input.value}</strong>" manually</div>`;
+    dropdown.classList.add('open');
+    hint.textContent = 'No matches — will be added as a custom location';
+    return;
+  }
+  dropdown.innerHTML = results.map((s, i) => `
+    <div class="add-loc-option" data-idx="${i}" onmousedown="selectSuggestion('${day}',${i})">
+      <span class="add-loc-option-icon">${s.emoji}</span>
+      <div class="add-loc-option-info">
+        <div class="add-loc-option-name">${highlight(s.name, q)}</div>
+        <div class="add-loc-option-cat">${s.category} · ${s.desc.slice(0,50)}…</div>
+      </div>
+      ${s.type === 'sight' ? '<span class="add-loc-option-badge">📍 Maps</span>' : ''}
+    </div>
+  `).join('') + `<div class="add-loc-manual-row" onmousedown="selectManual('${day}')">➕ Add "${input.value}" as custom location</div>`;
+  window._addResults = { [day]: results };
+  dropdown.classList.add('open');
+  hint.textContent = results.length + ' suggestions from our database';
+}
+
+function highlight(text, q) {
+  const idx = text.toLowerCase().indexOf(q);
+  if (idx === -1) return text;
+  return text.slice(0,idx) + '<strong>' + text.slice(idx, idx+q.length) + '</strong>' + text.slice(idx+q.length);
+}
+
+function onAddKeydown(e, day) {
+  const dropdown = document.getElementById('add-dropdown-day-' + day);
+  const options = dropdown.querySelectorAll('.add-loc-option');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    _focusedIdx = Math.min(_focusedIdx + 1, options.length - 1);
+    options.forEach((o,i) => o.classList.toggle('focused', i === _focusedIdx));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    _focusedIdx = Math.max(_focusedIdx - 1, 0);
+    options.forEach((o,i) => o.classList.toggle('focused', i === _focusedIdx));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (_focusedIdx >= 0 && options[_focusedIdx]) { selectSuggestion(day, _focusedIdx); }
+    else { confirmAddLocation(day); }
+  } else if (e.key === 'Escape') { cancelAddLocation(day); }
+}
+
+function selectSuggestion(day, idx) {
+  const results = (window._addResults || {})[day];
+  if (!results || !results[idx]) return;
+  const s = results[idx];
+  const input = document.getElementById('add-input-day-' + day);
+  const typeEl = document.getElementById('add-type-day-' + day);
+  input.value = s.name;
+  typeEl.value = s.type;
+  window._addSelected = s;
+  closeDropdown(day);
+  document.getElementById('add-hint-day-' + day).textContent = '✓ Selected from database — Google Maps pin included';
+}
+
+function selectManual(day) {
+  closeDropdown(day);
+  document.getElementById('add-hint-day-' + day).textContent = 'Will be added as a custom location';
+}
+
+function closeDropdown(day) {
+  const dd = document.getElementById('add-dropdown-day-' + day);
+  if (dd) { dd.classList.remove('open'); dd.innerHTML = ''; }
+  _focusedIdx = -1;
+}
+
+function confirmAddLocation(day) {
+  const input = document.getElementById('add-input-day-' + day);
+  const typeEl = document.getElementById('add-type-day-' + day);
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  const TIMES = ["8:30 AM","9:30 AM","10:30 AM","11:30 AM","1:00 PM","2:30 PM","4:00 PM","5:30 PM","7:00 PM","8:30 PM"];
+  const dayStops = state.masterSelection.filter(s => s.day === String(day));
+  const nextTime = TIMES[dayStops.length] || (dayStops.length + 8) + ':00 AM';
+  const daytitle = dayStops.length > 0 ? dayStops[0].daytitle : ('Day ' + day);
+  let newStop;
+  if (window._addSelected && window._addSelected.name === name) {
+    const s = window._addSelected;
+    newStop = { name: s.name, day: String(day), daytitle, time: nextTime, type: s.type, desc: s.desc, google: s.google, manual: false };
+  } else {
+    newStop = { name, day: String(day), daytitle, time: nextTime, type: typeEl.value, desc: 'Custom location', google: `https://www.google.com/search?q=${encodeURIComponent(name + ' Barcelona')}`, manual: true };
+  }
+  state.masterSelection.push(newStop);
+  redistributeHours();
+  saveState();
+  updateBadge();
+  delete window._addSelected;
+  renderTrip();
+}
+
+function toggleVisited(name, cb) {
+  if (!state.visited) state.visited = [];
+  if (cb.checked) {
+    if (!state.visited.includes(name)) state.visited.push(name);
+  } else {
+    state.visited = state.visited.filter(n => n !== name);
+  }
+  const safeId = name.replace(/[^a-zA-Z0-9]/g,'_');
+  const item = document.getElementById('trip-stop-' + safeId);
+  if (item) item.classList.toggle('visited', cb.checked);
+  saveState();
+  updateVisitedProgress();
+}
+
+function updateVisitedProgress() {
+  const total = state.masterSelection.length;
+  const visited = (state.visited || []).filter(n => state.masterSelection.find(s => s.name === n)).length;
+  const pct = total > 0 ? Math.round((visited / total) * 100) : 0;
+  const fill = document.getElementById('visited-fill');
+  const text = document.getElementById('visited-text');
+  if (fill) fill.style.width = pct + '%';
+  if (text) text.textContent = visited + ' / ' + total + ' visited';
+}
+
+function removeFromTrip(name) {
+  state.masterSelection = state.masterSelection.filter(s => s.name !== name);
+  state.visited = (state.visited || []).filter(n => n !== name);
+  saveState(); updateBadge(); renderTrip();
+  document.querySelectorAll('.stop-checkbox').forEach(cb => {
+    if (cb.dataset.name === name) {
+      cb.disabled = false; cb.checked = false;
+      cb.closest('.stop-item').classList.remove('deselected');
+      const ck = cb.closest('.stop-item').querySelector('.stop-checkmark');
+      if (ck) ck.innerHTML = '';
+    }
+  });
+}
+
+function toggleDay(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+
+function clearTrip() {
+  if (!confirm('Clear all locations from your trip?')) return;
+  state.masterSelection = [];
+  state.currentShown = [];
+  state.lastItinerary = null;
+  state.newSelections = [];
+  state.visited = [];
+  saveState();
+  updateBadge();
+  renderTrip();
+  document.getElementById('itinerary-result').style.display = 'none';
+}
+
+function updateBadge() {
+  const n = state.masterSelection.length;
+  const badge = document.getElementById('trip-badge');
+  badge.textContent = n;
+  badge.classList.toggle('visible', n > 0);
+}
+
+function openReview() {}
+function closeReview() { document.getElementById('review-overlay').classList.remove('open'); }
+function buildTrip() { renderTrip(); goTo('trip'); closeReview(); }
+function regenerate() { goTo('planner'); }
+
+async function downloadTripPDF() {
+  const master = state.masterSelection;
+  if (!master.length) { alert('No locations in your trip yet.'); return; }
+
+  const btn = document.querySelector('#saved-trip .action-btn.primary');
+  if (btn) { btn.textContent = 'Generating...'; btn.disabled = true; }
+
+  try {
+    await new Promise((resolve, reject) => {
+      if (window.jspdf) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const PW = 210, PH = 297, ML = 14, MR = 14, MT = 14;
+    const TW = PW - ML - MR;
+    let y = MT;
+    const STONE = [240,235,227], INK = [28,25,23], TERRA = [192,80,42], LGRAY = [226,217,206], AZUL = [37,99,168];
+
+    const checkY = (need) => { if (y + need > PH - 16) { doc.addPage(); y = MT; } };
+
+    // HEADER
+    doc.setFillColor(...INK); doc.rect(0, 0, PW, 38, 'F');
+    doc.setFillColor(...TERRA); doc.rect(0, 38, PW, 2, 'F');
+    doc.setFontSize(20); doc.setTextColor(...STONE); doc.setFont('helvetica','bolditalic');
+    doc.text('My Roma Trip', ML, 17);
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(180,170,160);
+    doc.text(master.length + ' LOCATIONS  ·  BARCELONA CITY BREAK PLANNER', ML, 27);
+    doc.setFontSize(7); doc.setTextColor(...TERRA); doc.setFont('helvetica','bold');
+    doc.text('BCN', PW - MR, 22, {align:'right'});
+    y = 48;
+
+    // MAPS LINK
+    const mapsUrl = 'https://www.google.com/maps/dir/' + master.map(s=>encodeURIComponent(s.name+' Roma')).join('/');
+    checkY(10);
+    doc.setFillColor(...STONE); doc.rect(ML, y, TW, 8, 'F');
+    doc.setFontSize(8); doc.setTextColor(...INK); doc.setFont('helvetica','normal');
+    doc.text('Full route → Open in Google Maps', ML+3, y+5.5);
+    doc.link(ML, y, TW, 8, { url: mapsUrl });
+    y += 12;
+
+    const byDay = {};
+    master.forEach(s => {
+      const d = s.day||'1';
+      if (!byDay[d]) byDay[d] = { title: s.daytitle||('Day '+d), stops: [] };
+      byDay[d].stops.push(s);
+    });
+
+    const typeColors = { sight:[240,235,227], food:[253,232,228], shop:[251,233,200], park:[220,240,228], transport:[213,228,245] };
+    const typeSymbol = { sight:'S', food:'F', shop:'€', park:'P', transport:'T' };
+
+    Object.keys(byDay).sort((a,b)=>parseInt(a)-parseInt(b)).forEach(d => {
+      const g = byDay[d];
+      checkY(14);
+      doc.setFillColor(...STONE); doc.rect(ML, y, TW, 10, 'F');
+      doc.setDrawColor(...LGRAY); doc.setLineWidth(0.3); doc.rect(ML, y, TW, 10, 'S');
+      doc.setFillColor(...TERRA); doc.circle(ML+6, y+5, 4.2, 'F');
+      doc.setFontSize(8); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+      doc.text(String(d), ML+6, y+6.2, {align:'center'});
+      doc.setFontSize(11); doc.setTextColor(...INK); doc.setFont('helvetica','bolditalic');
+      doc.text(g.title, ML+14, y+6.5);
+      y += 13;
+
+      g.stops.forEach(stop => {
+        checkY(18);
+        const ic = typeColors[stop.type] || typeColors.sight;
+        doc.setFillColor(...ic); doc.circle(ML+5, y+5, 4, 'F');
+        doc.setFontSize(7); doc.setTextColor(60,50,45); doc.setFont('helvetica','bold');
+        doc.text(typeSymbol[stop.type]||'o', ML+5, y+6, {align:'center'});
+        doc.setFontSize(7); doc.setTextColor(...TERRA); doc.setFont('helvetica','normal');
+        doc.text(stop.time||'', ML+5, y+12, {align:'center'});
+        doc.setFontSize(10); doc.setTextColor(...INK); doc.setFont('helvetica','bold');
+        doc.text(stop.name, ML+13, y+5.5);
+        doc.setFontSize(8); doc.setTextColor(100,88,80); doc.setFont('helvetica','normal');
+        const descLines = doc.splitTextToSize(stop.desc||'', TW-14);
+        descLines.forEach((line, li) => doc.text(line, ML+13, y+10+li*4));
+        y += 10 + descLines.length*4 + 5;
+        checkY(2);
+      });
+      y += 3;
+    });
+
+    const tips = (state.lastItinerary && state.lastItinerary.tips) ? state.lastItinerary.tips : [];
+    if (tips.length) {
+      checkY(14 + tips.length * 9);
+      doc.setDrawColor(...TERRA); doc.setLineWidth(1);
+      doc.line(ML, y, ML, y + 8 + tips.length*9); doc.setLineWidth(0.3);
+      doc.setFontSize(7); doc.setTextColor(...TERRA); doc.setFont('helvetica','bold');
+      doc.text('LOCAL INSIDER TIPS', ML+4, y+4);
+      y += 8;
+      tips.forEach(tip => {
+        checkY(9);
+        doc.setFontSize(8.5); doc.setTextColor(...INK); doc.setFont('helvetica','normal');
+        doc.text('->', ML+4, y+3);
+        const tLines = doc.splitTextToSize(tip, TW-12);
+        tLines.forEach((line,li) => doc.text(line, ML+10, y+3+li*4.5));
+        y += 4 + tLines.length*4.5 + 2;
+      });
+    }
+
+    const pages = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      doc.setFillColor(...STONE); doc.rect(0, PH-10, PW, 10, 'F');
+      doc.setFillColor(...TERRA); doc.rect(0, PH-10, PW, 1.5, 'F');
+      doc.setFontSize(7); doc.setTextColor(...TERRA); doc.setFont('helvetica','bolditalic');
+      doc.text('Roma City Break Planner', ML, PH-4);
+      doc.setFont('helvetica','normal'); doc.setTextColor(150,140,130);
+      doc.text('Page ' + p + ' of ' + pages, PW-MR, PH-4, {align:'right'});
+    }
+
+    doc.save('my-roma-trip.pdf');
+
+  } catch(e) {
+    console.error(e);
+    alert('PDF generation failed: ' + e.message);
+  }
+
+  if (btn) { btn.textContent = 'Save as PDF'; btn.disabled = false; }
+}
+
+// ══ INIT ══
+loadState();
+restoreUI();
+</script>
+</body>
+</html>
